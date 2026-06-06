@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>اختبار مقرر الأحياء الدقيقة للغذاء</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&family=Tajawal:wght@300;400;500;700&display=swap" rel="stylesheet"/>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root{--ink:#1a1a2e;--deep:#16213e;--mid:#0f3460;--accent:#e94560;--gold:#f5a623;--sage:#52b788;--cream:#f8f4e9;}
+    *{box-sizing:border-box;}
+    body{font-family:'Cairo',sans-serif;background:var(--ink);color:var(--cream);min-height:100vh;overflow-x:hidden;}
+    body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(82,183,136,0.04) 1px,transparent 1px),linear-gradient(90deg,rgba(82,183,136,0.04) 1px,transparent 1px);background-size:40px 40px;pointer-events:none;z-index:0;}
+    .content{position:relative;z-index:1;}
+    .header-glow{text-shadow:0 0 40px rgba(82,183,136,0.4),0 0 80px rgba(82,183,136,0.15);}
+    .accent-line{height:3px;background:linear-gradient(90deg,transparent,var(--sage),var(--gold),transparent);border-radius:2px;}
+    .quiz-card{background:rgba(22,33,62,0.85);border:1px solid rgba(82,183,136,0.15);backdrop-filter:blur(12px);animation:slideUp 0.4s ease forwards;opacity:0;}
+    @keyframes slideUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+    .quiz-card:nth-child(1){animation-delay:.04s}.quiz-card:nth-child(2){animation-delay:.08s}.quiz-card:nth-child(3){animation-delay:.12s}.quiz-card:nth-child(4){animation-delay:.16s}.quiz-card:nth-child(5){animation-delay:.2s}.quiz-card:nth-child(6){animation-delay:.24s}.quiz-card:nth-child(7){animation-delay:.28s}.quiz-card:nth-child(8){animation-delay:.32s}.quiz-card:nth-child(9){animation-delay:.36s}.quiz-card:nth-child(10){animation-delay:.4s}.quiz-card:nth-child(11){animation-delay:.44s}.quiz-card:nth-child(12){animation-delay:.48s}.quiz-card:nth-child(13){animation-delay:.52s}.quiz-card:nth-child(14){animation-delay:.56s}.quiz-card:nth-child(15){animation-delay:.6s}
+    .q-number{background:linear-gradient(135deg,var(--sage),#40916c);color:var(--ink);font-weight:900;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.85rem;flex-shrink:0;}
+    .option-btn{background:rgba(15,52,96,0.4);border:1.5px solid rgba(82,183,136,0.15);color:var(--cream);transition:all .2s;cursor:pointer;text-align:right;width:100%;}
+    .option-btn:hover:not(:disabled){border-color:var(--sage);background:rgba(82,183,136,0.12);}
+    .option-btn.selected{border-color:var(--gold);background:rgba(245,166,35,0.12);}
+    .option-btn.correct{border-color:var(--sage)!important;background:rgba(82,183,136,0.2)!important;}
+    .option-btn.wrong{border-color:var(--accent)!important;background:rgba(233,69,96,0.15)!important;}
+    .blank-input{background:rgba(15,52,96,0.5);border:none;border-bottom:2px solid rgba(82,183,136,0.4);color:var(--gold);font-family:'Cairo',sans-serif;font-size:1rem;text-align:center;width:160px;padding:2px 8px;display:inline-block;transition:border-color .2s;}
+    .blank-input:focus{outline:none;border-bottom-color:var(--gold);}
+    .badge{display:inline-block;padding:2px 10px;border-radius:20px;font-size:.7rem;font-weight:700;}
+    .badge-fill{background:rgba(245,166,35,0.15);color:var(--gold);border:1px solid rgba(245,166,35,0.3);}
+    .badge-mcq{background:rgba(82,183,136,0.15);color:var(--sage);border:1px solid rgba(82,183,136,0.3);}
+    .badge-tf{background:rgba(233,69,96,0.12);color:#f87171;border:1px solid rgba(233,69,96,0.3);}
+    .lesson-tag{display:inline-block;padding:2px 8px;border-radius:4px;font-size:.65rem;background:rgba(82,183,136,0.08);color:rgba(82,183,136,0.7);border:1px solid rgba(82,183,136,0.15);}
+    .progress-bar{height:6px;border-radius:3px;background:rgba(82,183,136,0.15);overflow:hidden;}
+    .progress-fill{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--sage),var(--gold));transition:width 1s ease;}
+    .result-ring{width:120px;height:120px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:2.2rem;font-weight:900;}
+    .gen-btn{background:linear-gradient(135deg,var(--sage),#40916c);color:var(--ink);font-weight:700;font-size:1.05rem;border:none;transition:all .3s;}
+    .gen-btn:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(82,183,136,0.35);}
+    .submit-btn{background:linear-gradient(135deg,var(--gold),#d4860a);color:var(--ink);font-weight:800;font-size:1.05rem;transition:all .3s;}
+    .submit-btn:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(245,166,35,0.35);}
+    .filter-btn{background:transparent;border:1.5px solid rgba(82,183,136,0.2);color:rgba(248,244,233,0.5);transition:all .25s;font-size:.8rem;}
+    .filter-btn.active{background:rgba(82,183,136,0.15);border-color:var(--sage);color:var(--cream);}
+    .filter-btn:hover:not(.active){border-color:rgba(82,183,136,0.4);color:rgba(248,244,233,0.8);}
+    .toast{position:fixed;bottom:32px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--deep);border:1px solid var(--sage);color:var(--cream);padding:12px 28px;border-radius:8px;font-weight:600;z-index:100;transition:transform .3s;white-space:nowrap;}
+    .toast.show{transform:translateX(-50%) translateY(0);}
+    .loader{width:44px;height:44px;border:3px solid rgba(82,183,136,0.2);border-top-color:var(--sage);border-radius:50%;animation:spin .8s linear infinite;}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    .section-divider{display:flex;align-items:center;gap:12px;color:rgba(248,244,233,0.25);font-size:.8rem;}
+    .section-divider::before,.section-divider::after{content:'';flex:1;height:1px;background:rgba(82,183,136,0.15);}
+    ::-webkit-scrollbar{width:6px}::-webkit-scrollbar-track{background:var(--deep)}::-webkit-scrollbar-thumb{background:var(--mid);border-radius:3px}
+    @media(max-width:640px){.header-glow{font-size:1.6rem}}
+  </style>
+</head>
+<body>
+<div class="content max-w-3xl mx-auto px-4 py-10">
+
+  <!-- Header -->
+  <header class="text-center mb-8">
+    <div class="inline-flex items-center gap-2 border border-green-700 border-opacity-40 rounded-full px-4 py-1 text-xs text-green-400 mb-3 tracking-wider" style="background:rgba(82,183,136,0.08)">
+      <span class="w-1.5 h-1.5 bg-green-400 rounded-full animate-pulse"></span>
+      مقرر الأحياء الدقيقة للغذاء (3-2062204)
+    </div>
+    <h1 class="header-glow text-3xl font-black mb-2" style="color:var(--cream)">اختبار الدروس العملية</h1>
+    <p style="color:rgba(248,244,233,0.45);font-family:'Tajawal',sans-serif" class="text-sm">أسئلة مستخرجة من تجميع دروسك العملية · د.عبد الفتاح</p>
+    <div class="accent-line w-48 mx-auto mt-3"></div>
+  </header>
+
+  <!-- Setup Section -->
+  <section id="setupSection" class="mb-6">
+    <div class="quiz-card rounded-2xl p-6">
+      <h2 class="font-bold text-lg mb-4" style="color:var(--sage)">⚙️ اختر إعدادات الاختبار</h2>
+
+      <!-- Lesson filter -->
+      <div class="mb-5">
+        <p class="text-sm mb-3" style="color:rgba(248,244,233,0.6)">الدرس العملي:</p>
+        <div class="flex flex-wrap gap-2" id="lessonFilters">
+          <button class="filter-btn active px-3 py-1.5 rounded-lg" onclick="toggleLesson('all',this)" data-lesson="all">كل الدروس</button>
+          <button class="filter-btn px-3 py-1.5 rounded-lg" onclick="toggleLesson('1',this)" data-lesson="1">الدرس 1 — السلامة</button>
+          <button class="filter-btn px-3 py-1.5 rounded-lg" onclick="toggleLesson('2',this)" data-lesson="2">الدرس 2 — التعقيم</button>
+          <button class="filter-btn px-3 py-1.5 rounded-lg" onclick="toggleLesson('3',this)" data-lesson="3">الدرس 3 — البيئات</button>
+          <button class="filter-btn px-3 py-1.5 rounded-lg" onclick="toggleLesson('4',this)" data-lesson="4">الدرس 4 — أخذ العينات</button>
+          <button class="filter-btn px-3 py-1.5 rounded-lg" onclick="toggleLesson('5',this)" data-lesson="5">الدرس 5 — التخفيفات</button>
+          <button class="filter-btn px-3 py-1.5 rounded-lg" onclick="toggleLesson('6',this)" data-lesson="6">الدرس 6 — العد</button>
+          <button class="filter-btn px-3 py-1.5 rounded-lg" onclick="toggleLesson('9',this)" data-lesson="9">الدرس 9 — المعلبات</button>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap gap-5 items-center">
+        <div>
+          <p class="text-sm mb-2" style="color:rgba(248,244,233,0.6)">عدد الأسئلة:</p>
+          <select id="questionCount" class="rounded-lg px-3 py-2 text-sm font-semibold" style="background:rgba(15,52,96,0.6);border:1.5px solid rgba(82,183,136,0.25);color:var(--cream)">
+            <option value="5">5 أسئلة</option>
+            <option value="10" selected>10 أسئلة</option>
+            <option value="15">15 سؤال</option>
+            <option value="20">20 سؤال</option>
+            <option value="0">الكل</option>
+          </select>
+        </div>
+        <div>
+          <p class="text-sm mb-2" style="color:rgba(248,244,233,0.6)">نوع الأسئلة:</p>
+          <select id="quizType" class="rounded-lg px-3 py-2 text-sm font-semibold" style="background:rgba(15,52,96,0.6);border:1.5px solid rgba(82,183,136,0.25);color:var(--cream)">
+            <option value="mixed">مختلط</option>
+            <option value="mcq">اختيار من متعدد</option>
+            <option value="fill">ملء الفراغ</option>
+            <option value="tf">صح/خطأ</option>
+          </select>
+        </div>
+        <div class="mt-4">
+          <button class="gen-btn px-8 py-3 rounded-xl" onclick="startQuiz()">🚀 ابدأ الاختبار</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Loading -->
+  <div id="loadingSection" class="hidden text-center py-12">
+    <div class="loader mx-auto mb-4"></div>
+    <p style="color:var(--sage)" class="font-semibold">جارٍ تحضير أسئلتك…</p>
+  </div>
+
+  <!-- Quiz Section -->
+  <section id="quizSection" class="hidden">
+    <div class="flex items-center justify-between mb-5">
+      <h2 class="text-lg font-bold" style="color:var(--cream)">📝 أسئلة الاختبار</h2>
+      <span id="quizMeta" class="text-xs" style="color:rgba(248,244,233,0.4)"></span>
+    </div>
+    <div id="questionsContainer" class="space-y-4"></div>
+    <button class="submit-btn w-full py-4 rounded-xl mt-8" onclick="submitQuiz()">✅ تسليم الاختبار</button>
+  </section>
+
+  <!-- Results -->
+  <section id="resultsSection" class="hidden">
+    <div class="quiz-card rounded-2xl p-8 mb-8 text-center">
+      <h2 class="text-2xl font-bold mb-5" style="color:var(--cream)">🎓 نتيجتك النهائية</h2>
+      <div class="result-ring mx-auto mb-3" id="resultRing"><span id="scoreText"></span></div>
+      <p id="scoreLabel" class="text-lg font-bold mb-1"></p>
+      <p id="scoreMessage" class="text-sm mb-5" style="color:rgba(248,244,233,0.5);font-family:'Tajawal',sans-serif"></p>
+      <div class="progress-bar w-64 mx-auto mb-5"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+      <div class="flex justify-center gap-6 text-sm mb-6">
+        <div class="text-center"><div class="text-2xl font-black" style="color:var(--sage)" id="correctCount">0</div><div style="color:rgba(248,244,233,0.4)">صحيح</div></div>
+        <div class="text-center"><div class="text-2xl font-black" style="color:var(--accent)" id="wrongCount">0</div><div style="color:rgba(248,244,233,0.4)">خطأ</div></div>
+        <div class="text-center"><div class="text-2xl font-black" style="color:var(--gold)" id="totalCount">0</div><div style="color:rgba(248,244,233,0.4)">المجموع</div></div>
+      </div>
+      <div class="flex gap-3 justify-center flex-wrap">
+        <button onclick="retryQuiz()" class="px-5 py-2.5 rounded-xl font-bold text-sm" style="background:rgba(82,183,136,0.15);border:1.5px solid var(--sage);color:var(--sage)">🔄 إعادة</button>
+        <button onclick="backToSetup()" class="px-5 py-2.5 rounded-xl font-bold text-sm" style="background:rgba(245,166,35,0.15);border:1.5px solid var(--gold);color:var(--gold)">⚙️ اختبار جديد</button>
+      </div>
+    </div>
+    <div class="section-divider mb-5">مراجعة تفصيلية</div>
+    <div id="reviewContainer" class="space-y-4"></div>
+  </section>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+// ══════════════════════════════════════════════════════
+//  QUESTION BANK — مستخرج من ملف التجميع العملي
+// ══════════════════════════════════════════════════════
+const BANK = [
+
+  // ─── الدرس 1: السلامة المختبرية ───────────────────
+  {id:1, lesson:1, type:'mcq',
+   q:'ما لون المعطف المختبري المطلوب ارتداؤه عند العمل في مختبر الأحياء الدقيقة؟',
+   opts:['أسود','أزرق','أبيض نظيف','رمادي'], ans:'أبيض نظيف'},
+
+  {id:2, lesson:1, type:'tf',
+   q:'يُسمح بتناول الطعام أو الشراب داخل مختبر الأحياء الدقيقة.',
+   ans:'خطأ'},
+
+  {id:3, lesson:1, type:'fill',
+   q:'تُعد إحتياطات السلامة ______ عند العمل مع أي كائن حي دقيق.',
+   ans:'ضرورية'},
+
+  {id:4, lesson:1, type:'mcq',
+   q:'ما النسبة المئوية للفينول المستخدم في محلول هيبوكلوريت لتطهير أسطح المختبر؟',
+   opts:['1%','3%','5%','10%'], ans:'5%'},
+
+  {id:5, lesson:1, type:'mcq',
+   q:'متى يجب غسل اليدين بالصابون والماء في المختبر؟',
+   opts:['قبل البدء فقط','بعد الانتهاء فقط','قبل البدء وبعد الانتهاء من العمل','مرة واحدة يومياً'], ans:'قبل البدء وبعد الانتهاء من العمل'},
+
+  {id:6, lesson:1, type:'tf',
+   q:'يجب ربط الشعر الطويل للخلف عند استخدام لهب بنزن Bunsen burner.',
+   ans:'صحيح'},
+
+  {id:7, lesson:1, type:'mcq',
+   q:'أين توضع الأدوات الحادة المستخدمة (الإبر، الشفرات، الزجاج المكسور) بعد الانتهاء؟',
+   opts:['سلة المهملات العادية','الحاويات البلاستيكية الصغيرة','الحاويات الحادة المخصصة','تُرمى في المغسلة'], ans:'الحاويات الحادة المخصصة'},
+
+  {id:8, lesson:1, type:'fill',
+   q:'لا تضع أغراضك الشخصية على ______ المختبر.',
+   ans:'بنش'},
+
+  {id:9, lesson:1, type:'tf',
+   q:'يمكن استخدام الهاتف المحمول أثناء التعامل مع المزارع الميكروبية.',
+   ans:'خطأ'},
+
+  {id:10, lesson:1, type:'mcq',
+   q:'ما الهدف الرئيسي من قواعد السلامة في مختبر الأحياء الدقيقة؟',
+   opts:['تسريع العمل المختبري','منع التلوث وحماية الطلاب والزملاء','تقليل تكلفة التجارب','تنظيم أوقات العمل'], ans:'منع التلوث وحماية الطلاب والزملاء'},
+
+  {id:11, lesson:1, type:'mcq',
+   q:'ما نطاق تركيز الكلور في محلول هيبوكلوريت معتدل التركيز للتعامل مع المزارع الميكروبية؟',
+   opts:['10-20 جزء في المليون','50-100 جزء في المليون','200-300 جزء في المليون','500-1000 جزء في المليون'], ans:'50-100 جزء في المليون'},
+
+  // ─── الدرس 2: التعقيم والتطهير ────────────────────
+  {id:12, lesson:2, type:'mcq',
+   q:'ما درجة حرارة أفران التعقيم Hot Air Oven المستخدمة عادةً؟',
+   opts:['80-100 °م','121 °م','150-180 °م','200-250 °م'], ans:'150-180 °م'},
+
+  {id:13, lesson:2, type:'mcq',
+   q:'ما مدة التعقيم في فرن الهواء الساخن Hot Air Oven؟',
+   opts:['30 دقيقة','1 ساعة','1-3 ساعات','6 ساعات'], ans:'1-3 ساعات'},
+
+  {id:14, lesson:2, type:'fill',
+   q:'تُعقَّم الأدوات الزجاجية والمعدنية في فرن ______ الساخن.',
+   ans:'الهواء'},
+
+  {id:15, lesson:2, type:'mcq',
+   q:'ما درجة حرارة الأوتوكلاف ومدة التعقيم القياسية؟',
+   opts:['100°م / 30 دق','121°م / 15-20 دق','150°م / 10 دق','180°م / 5 دق'], ans:'121°م / 15-20 دق'},
+
+  {id:16, lesson:2, type:'tf',
+   q:'يُستخدم الأوتوكلاف لتعقيم الأدوات المعدنية والزجاجية الحرارية.',
+   ans:'خطأ'},
+
+  {id:17, lesson:2, type:'mcq',
+   q:'لماذا تُعقَّم بيئات الزرع Media في الأوتوكلاف بدلاً من الفرن؟',
+   opts:['لأن الفرن أغلى ثمناً','لأن الفرن لا يُعقّم السوائل والبيئات الغذائية بكفاءة','لأن الفرن يستغرق وقتاً أقل','لأن الأوتوكلاف يعمل بدرجات حرارة أعلى'], ans:'لأن الفرن لا يُعقّم السوائل والبيئات الغذائية بكفاءة'},
+
+  {id:18, lesson:2, type:'fill',
+   q:'بيئات الزرع التي تحتوي على الأجار تُعقَّم في ______ ثم تُسكب في أطباق بتري.',
+   ans:'الأوتوكلاف'},
+
+  {id:19, lesson:2, type:'mcq',
+   q:'ما الضغط القياسي المستخدم في الأوتوكلاف للتعقيم؟',
+   opts:['5 رطل/بوصة²','10 رطل/بوصة²','15 رطل/بوصة²','20 رطل/بوصة²'], ans:'15 رطل/بوصة²'},
+
+  {id:20, lesson:2, type:'tf',
+   q:'بعد إخراج الأدوات من فرن التعقيم يجب الانتظار حتى تبرد تماماً قبل استخدامها.',
+   ans:'صحيح'},
+
+  // ─── الدرس 3: بيئات الزرع ─────────────────────────
+  {id:21, lesson:3, type:'mcq',
+   q:'ما تعريف بيئة Nutrient Agar؟',
+   opts:['بيئة انتقائية للخميرة','بيئة عامة صلبة لتنمية غالبية البكتيريا','بيئة سائلة لتنمية الفطريات','بيئة محددة الكيمياء'], ans:'بيئة عامة صلبة لتنمية غالبية البكتيريا'},
+
+  {id:22, lesson:3, type:'fill',
+   q:'بيئة ______ هي بيئة سائلة تستخدم لتنمية الميكروبات المعزولة بصورة نقية.',
+   ans:'Nutrient broth'},
+
+  {id:23, lesson:3, type:'mcq',
+   q:'ما الفرق بين البيئات المحددة الكيمياء Defined والبيئات المركبة Complex؟',
+   opts:['المركبة أغلى ثمناً فقط','المحددة معروفة التركيب الكيميائي الكامل بينما المركبة غير معروفة بدقة','المحددة تحتوي على الأجار','لا فرق بينهما'], ans:'المحددة معروفة التركيب الكيميائي الكامل بينما المركبة غير معروفة بدقة'},
+
+  {id:24, lesson:3, type:'tf',
+   q:'بيئة Semisolid media تحتوي على كمية أجار لا تزيد عن ربع الكمية في البيئات الصلبة.',
+   ans:'صحيح'},
+
+  {id:25, lesson:3, type:'mcq',
+   q:'من أمثلة البيئات الصلبة القابلة للإسالة Solid-reversible to liquid:',
+   opts:['الجيلاتين وأجار المولت','محيط الطماطم','مرق اللحم','بيئة الفحم'], ans:'الجيلاتين وأجار المولت'},
+
+  {id:26, lesson:3, type:'fill',
+   q:'البيئات المركبة من أمثلتها البيتون ومستخلص ______ والخميرة.',
+   ans:'اللحم'},
+
+  {id:27, lesson:3, type:'mcq',
+   q:'ما الغرض الرئيسي من Nutrient Agar؟',
+   opts:['عزل البكتيريا سالبة الجرام فقط','تنمية الفطريات','تمييز وعزل الميكروبات بشكل عام','تحديد حساسية للمضادات الحيوية'], ans:'تمييز وعزل الميكروبات بشكل عام'},
+
+  {id:28, lesson:3, type:'tf',
+   q:'كلما زاد الكلور في محلول هيبوكلوريت كلما كان التطهير أفضل بصرف النظر عن التركيز.',
+   ans:'خطأ'},
+
+  // ─── الدرس 4: أخذ العينات ─────────────────────────
+  {id:29, lesson:4, type:'fill',
+   q:'العينة SAMPLE هي المقدار الذي يؤخذ من المادة بطريقة ______ منظمة.',
+   ans:'عشوائية'},
+
+  {id:30, lesson:4, type:'mcq',
+   q:'ما تعريف اللوط LOT في أخذ العينات الغذائية؟',
+   opts:['عينة واحدة من المنتج','كمية أو رسالة من الغذاء أُنتجت وتداولت تحت ظروف متماثلة','طريقة فحص ميكروبيولوجي','نوع معين من البكتيريا'], ans:'كمية أو رسالة من الغذاء أُنتجت وتداولت تحت ظروف متماثلة'},
+
+  {id:31, lesson:4, type:'tf',
+   q:'يجب أن تكون العينة مُعبّرة بدرجة مأمونة عن كميات الغذاء المأخوذة منه.',
+   ans:'صحيح'},
+
+  {id:32, lesson:4, type:'mcq',
+   q:'كيف تُتعامل مع منتجات اللحوم والدواجن المجمدة عند أخذ العينة؟',
+   opts:['تُفكك فوراً وتُفحص','تُترك للذوبان على درجة 27°م لا أكثر من 3 ساعات','تُسخن في الميكروويف','تُحفظ في الثلاجة فقط'], ans:'تُترك للذوبان على درجة 27°م لا أكثر من 3 ساعات'},
+
+  {id:33, lesson:4, type:'fill',
+   q:'يجب أن تجرى عملية أخذ العينة تحت ______ تعقيم وباستخدام أدوات وأوعية معقمة.',
+   ans:'ظروف'},
+
+  {id:34, lesson:4, type:'mcq',
+   q:'ما الحد الأقصى لمدة التجنيس الميكانيكي للحوم والأسماك الجافة؟',
+   opts:['30 ثانية','1 دقيقة','2.5 دقيقة','5 دقائق'], ans:'2.5 دقيقة'},
+
+  // ─── الدرس 5: التخفيفات ───────────────────────────
+  {id:35, lesson:5, type:'mcq',
+   q:'في التخفيف العشري Serial Dilution، إذا أضفنا 1 مل عينة إلى 9 مل محلول تخفيف، ما نسبة التخفيف؟',
+   opts:['1/5','1/10','1/100','1/1000'], ans:'1/10'},
+
+  {id:36, lesson:5, type:'fill',
+   q:'الرمز 10⁻² يعني تخفيف ______.',
+   ans:'1/100'},
+
+  {id:37, lesson:5, type:'mcq',
+   q:'ما محلول التخفيف الأنسب للعينات الغذائية العامة؟',
+   opts:['الماء المقطر المعقم','محلول ملحي فسيولوجي (0.85% NaCl)','محلول حمض الهيدروكلوريك','محلول الفورمالين'], ans:'محلول ملحي فسيولوجي (0.85% NaCl)'},
+
+  {id:38, lesson:5, type:'tf',
+   q:'في التخفيف العشري يُضاف 1 مل من كل تخفيف إلى 9 مل من محلول الفراغ Blank.',
+   ans:'صحيح'},
+
+  {id:39, lesson:5, type:'mcq',
+   q:'لتحضير تخفيف 10⁻³ مباشرةً من عينة اصلية، كم مل تضيف إلى 99 مل محلول تخفيف؟',
+   opts:['0.1 مل','1 مل','10 مل','100 مل'], ans:'1 مل'},
+
+  {id:40, lesson:5, type:'mcq',
+   q:'في حالة منتجات اللحوم والدواجن الخام يُبدأ من أي تخفيف للزراعة؟',
+   opts:['10⁻¹','10⁻² أو 10⁻³','10⁻⁵','10⁻⁶'], ans:'10⁻² أو 10⁻³'},
+
+  // ─── الدرس 6: العد الميكروبي ──────────────────────
+  {id:41, lesson:6, type:'mcq',
+   q:'ما اختصار العد الكلي الحي للبكتيريا TVBC؟',
+   opts:['Total Visible Bacterial Count','Total Viable Bacterial Count','Total Variable Bacterial Count','Total Viable Biofilm Count'], ans:'Total Viable Bacterial Count'},
+
+  {id:42, lesson:6, type:'fill',
+   q:'تُحضن أطباق البتري بعد الزراعة مقلوبةً على درجة ______ °م لمدة 3 أيام.',
+   ans:'32'},
+
+  {id:43, lesson:6, type:'mcq',
+   q:'ما طريقة العد المباشر Direct counting التي تستخدم الميكروسكوب؟',
+   opts:['Spread plate','Pour plate','Direct Microscopic Method','MPN method'], ans:'Direct Microscopic Method'},
+
+  {id:44, lesson:6, type:'tf',
+   q:'في طريقة الصب Pour plate تُسكب البيئة الساخنة (45°م) فوق العينة في الطبق.',
+   ans:'صحيح'},
+
+  {id:45, lesson:6, type:'mcq',
+   q:'ما الأطباق التي تُعتمد في الحساب عند طريقة العد؟',
+   opts:['كل الأطباق بدون قيود','الأطباق التي تحتوي بين 30-300 مستعمرة','الأطباق التي تحتوي أقل من 10 مستعمرات','الأطباق التي تحتوي أكثر من 500 مستعمرة'], ans:'الأطباق التي تحتوي بين 30-300 مستعمرة'},
+
+  {id:46, lesson:6, type:'fill',
+   q:'لتقدير أعداد الخمائر والفطريات Yeasts and Molds تُستخدم بيئة أجار ______ البطاطس.',
+   ans:'Potato Dextrose'},
+
+  {id:47, lesson:6, type:'mcq',
+   q:'ما مدة حضانة أطباق تقدير الخمائر والفطريات؟',
+   opts:['24 ساعة','3-5 أيام على 21-25°م','7 أيام على 37°م','1 يوم على 45°م'], ans:'3-5 أيام على 21-25°م'},
+
+  {id:48, lesson:6, type:'mcq',
+   q:'ما طريقة MPN المستخدمة في تقدير البكتيريا؟',
+   opts:['Most Probable Number','Maximum Plate Number','Minimum Possible Number','Mean Probable Normals'], ans:'Most Probable Number'},
+
+  // ─── الدرس 9: المعلبات ────────────────────────────
+  {id:49, lesson:9, type:'mcq',
+   q:'ما أسباب فساد المعلبات الغذائية؟ (اختر الأشمل)',
+   opts:['الضوء والحرارة فقط','حدوث تنفيث في المعلب / عدم كفاءة المعاملة الحرارية / وجود ميكروبات مقاومة','التخزين الطويل فقط','نوع المعدن المستخدم'], ans:'حدوث تنفيث في المعلب / عدم كفاءة المعاملة الحرارية / وجود ميكروبات مقاومة'},
+
+  {id:50, lesson:9, type:'fill',
+   q:'ارتفاع الحمل الميكروبي للمواد المستخدمة في التصنيع يُعدّ من أسباب ______ المعلبات.',
+   ans:'فساد'},
+
+  {id:51, lesson:9, type:'tf',
+   q:'المعلبات الغذائية الحامضية pH أقل من 4.6 تتطلب معاملة حرارية أشد من المعلبات منخفضة الحموضة.',
+   ans:'خطأ'},
+
+  {id:52, lesson:9, type:'mcq',
+   q:'ما بكتيريا Clostridium botulinum المثيرة للقلق الأكبر في المعلبات؟',
+   opts:['لأنها تنتج سموماً قاتلة في البيئات اللاهوائية','لأنها تجعل المعلب يصدأ','لأنها تحتاج أكسجيناً للنمو','لأنها تنمو فقط في البيئات الحامضية'], ans:'لأنها تنتج سموماً قاتلة في البيئات اللاهوائية'},
+
+  {id:53, lesson:9, type:'fill',
+   q:'الغازات المنتجة داخل المعلب الفاسد قد تؤدي إلى انتفاخ ______ المعلب.',
+   ans:'غطاء'},
+
+  {id:54, lesson:9, type:'mcq',
+   q:'ما الفرق بين المعلبات الحامضية ومنخفضة الحموضة من حيث pH؟',
+   opts:['الحامضية pH>6.0 / منخفضة الحموضة pH<4.6','الحامضية pH<4.6 / منخفضة الحموضة pH>4.6','لا فرق','الحامضية pH=7 / منخفضة الحموضة pH=3'], ans:'الحامضية pH<4.6 / منخفضة الحموضة pH>4.6'},
+];
+
+// ══════════════════════════════════════════════════════
+//  STATE
+// ══════════════════════════════════════════════════════
+let selectedLessons = ['all'];
+let quizData    = [];
+let userAnswers = {};
+
+// ══════════════════════════════════════════════════════
+//  LESSON FILTER
+// ══════════════════════════════════════════════════════
+function toggleLesson(id, btn) {
+  if (id === 'all') {
+    selectedLessons = ['all'];
+    document.querySelectorAll('#lessonFilters .filter-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.lesson === 'all');
+    });
+    return;
+  }
+  // Remove 'all' if specific lesson chosen
+  selectedLessons = selectedLessons.filter(l => l !== 'all');
+  const idx = selectedLessons.indexOf(id);
+  if (idx >= 0) selectedLessons.splice(idx, 1);
+  else selectedLessons.push(id);
+  if (selectedLessons.length === 0) selectedLessons = ['all'];
+
+  document.querySelectorAll('#lessonFilters .filter-btn').forEach(b => {
+    const isAll = b.dataset.lesson === 'all';
+    const active = selectedLessons.includes('all') ? isAll : selectedLessons.includes(b.dataset.lesson);
+    b.classList.toggle('active', active);
+  });
+}
+
+// ══════════════════════════════════════════════════════
+//  START QUIZ
+// ══════════════════════════════════════════════════════
+function startQuiz() {
+  const countVal = parseInt(document.getElementById('questionCount').value);
+  const qType    = document.getElementById('quizType').value;
+
+  // Filter by lesson
+  let pool = selectedLessons.includes('all')
+    ? [...BANK]
+    : BANK.filter(q => selectedLessons.includes(String(q.lesson)));
+
+  // Filter by type
+  if (qType !== 'mixed') pool = pool.filter(q => q.type === qType);
+
+  if (pool.length === 0) {
+    showToast('⚠️ لا توجد أسئلة بهذا التصفية، حاول خيارات أخرى'); return;
+  }
+
+  pool = shuffle(pool);
+  quizData    = countVal === 0 ? pool : pool.slice(0, countVal);
+  userAnswers = {};
+
+  show('loadingSection'); hide('setupSection'); hide('quizSection'); hide('resultsSection');
+  setTimeout(() => { hide('loadingSection'); renderQuiz(); }, 500);
+}
+
+// ══════════════════════════════════════════════════════
+//  RENDER
+// ══════════════════════════════════════════════════════
+const LESSON_NAMES = {1:'السلامة',2:'التعقيم',3:'البيئات',4:'أخذ العينات',5:'التخفيفات',6:'العد',9:'المعلبات'};
+
+function renderQuiz() {
+  show('quizSection');
+  document.getElementById('quizMeta').textContent = quizData.length + ' سؤال';
+  const cont = document.getElementById('questionsContainer');
+  cont.innerHTML = '';
+
+  quizData.forEach((q, i) => {
+    const card = document.createElement('div');
+    card.className = 'quiz-card rounded-2xl p-5';
+
+    let typeLabel, typeCls;
+    if (q.type==='mcq'){typeLabel='اختيار من متعدد';typeCls='badge-mcq';}
+    else if(q.type==='fill'){typeLabel='ملء الفراغ';typeCls='badge-fill';}
+    else{typeLabel='صح / خطأ';typeCls='badge-tf';}
+
+    const lessonName = LESSON_NAMES[q.lesson] || 'عام';
+    const header = `<div class="flex items-center gap-2 mb-3 flex-wrap">
+      <span class="badge ${typeCls}">${typeLabel}</span>
+      <span class="lesson-tag">درس ${q.lesson} — ${lessonName}</span>
+    </div>`;
+
+    if (q.type === 'mcq') {
+      const optsHtml = q.opts.map((opt, oi) => `
+        <button class="option-btn px-4 py-2.5 rounded-xl text-sm font-medium"
+                id="opt_${i}_${oi}" onclick="pickMCQ(${i},${oi})">
+          <span class="font-bold ml-2" style="color:var(--sage)">${String.fromCharCode(65+oi)}</span>
+          ${esc(opt)}
+        </button>`).join('');
+      card.innerHTML = `<div class="flex items-start gap-3">
+        <div class="q-number">${i+1}</div>
+        <div class="flex-1">${header}
+          <p class="font-semibold mb-4 leading-relaxed" style="color:var(--cream);font-family:'Tajawal',sans-serif">${esc(q.q)}</p>
+          <div class="space-y-2">${optsHtml}</div>
+        </div></div>`;
+    } else if (q.type === 'fill') {
+      const qText = esc(q.q).replace('______',
+        `<input class="blank-input" type="text" id="blank_${i}" placeholder="..." autocomplete="off"
+          oninput="userAnswers[${i}]=this.value.trim()">`);
+      card.innerHTML = `<div class="flex items-start gap-3">
+        <div class="q-number">${i+1}</div>
+        <div class="flex-1">${header}
+          <p class="font-semibold leading-loose" style="color:var(--cream);font-family:'Tajawal',sans-serif">${qText}</p>
+        </div></div>`;
+    } else { // tf
+      card.innerHTML = `<div class="flex items-start gap-3">
+        <div class="q-number">${i+1}</div>
+        <div class="flex-1">${header}
+          <p class="font-semibold mb-4 leading-relaxed" style="color:var(--cream);font-family:'Tajawal',sans-serif">${esc(q.q)}</p>
+          <div class="flex gap-3">
+            <button class="option-btn flex-1 px-4 py-2.5 rounded-xl text-sm font-bold" id="opt_${i}_0" onclick="pickTF(${i},'صحيح',this)">✅ صحيح</button>
+            <button class="option-btn flex-1 px-4 py-2.5 rounded-xl text-sm font-bold" id="opt_${i}_1" onclick="pickTF(${i},'خطأ',this)">❌ خطأ</button>
+          </div>
+        </div></div>`;
+    }
+    cont.appendChild(card);
+  });
+}
+
+function pickMCQ(qIdx, optIdx) {
+  userAnswers[qIdx] = quizData[qIdx].opts[optIdx];
+  const total = quizData[qIdx].opts.length;
+  for (let i=0;i<total;i++){
+    const b=document.getElementById('opt_'+qIdx+'_'+i);
+    if(b) b.classList.toggle('selected',i===optIdx);
+  }
+}
+
+function pickTF(qIdx, val, btn) {
+  userAnswers[qIdx] = val;
+  [document.getElementById('opt_'+qIdx+'_0'), document.getElementById('opt_'+qIdx+'_1')]
+    .forEach(b => { if(b) b.classList.toggle('selected', b===btn); });
+}
+
+// ══════════════════════════════════════════════════════
+//  SUBMIT
+// ══════════════════════════════════════════════════════
+function submitQuiz() {
+  quizData.forEach((q,i) => {
+    if (q.type==='fill') {
+      const inp = document.getElementById('blank_'+i);
+      if (inp) userAnswers[i] = inp.value.trim();
+    }
+  });
+  const unanswered = quizData.filter((_,i) => !userAnswers[i]).length;
+  if (unanswered > 0) { showToast('⚠️ لم تجب على '+unanswered+' سؤال بعد'); return; }
+
+  let correct = 0;
+  quizData.forEach((q,i) => {
+    const ua = (userAnswers[i]||'').trim().toLowerCase().replace(/\s+/g,' ');
+    const ca = q.ans.trim().toLowerCase().replace(/\s+/g,' ');
+    if (ua===ca) correct++;
+  });
+  showResults(correct);
+}
+
+function showResults(correct) {
+  hide('quizSection'); show('resultsSection');
+  window.scrollTo({top:0,behavior:'smooth'});
+  const total=quizData.length, pct=Math.round(correct/total*100);
+  document.getElementById('scoreText').textContent=pct+'%';
+  document.getElementById('correctCount').textContent=correct;
+  document.getElementById('wrongCount').textContent=total-correct;
+  document.getElementById('totalCount').textContent=total;
+  const ring=document.getElementById('resultRing');
+  let color,label,msg;
+  if(pct>=90){color='var(--sage)';label='🏆 ممتاز!';msg='أداء رائع، أنت متمكن من هذا المقرر!';}
+  else if(pct>=75){color='var(--gold)';label='⭐ جيد جداً';msg='نتيجة جيدة! راجع النقاط التي أخطأت فيها.';}
+  else if(pct>=60){color='#f59e0b';label='📚 جيد';msg='بداية موفقة، راجع الدروس التي أخطأت فيها.';}
+  else{color='var(--accent)';label='💪 تحتاج مراجعة';msg='لا تيأس! أعد قراءة الدروس وكرر الاختبار.';}
+  ring.style.border='4px solid '+color; ring.style.color=color; ring.style.boxShadow='0 0 30px '+color+'40';
+  document.getElementById('scoreLabel').style.color=color;
+  document.getElementById('scoreLabel').textContent=label;
+  document.getElementById('scoreMessage').textContent=msg;
+  setTimeout(()=>document.getElementById('progressFill').style.width=pct+'%',100);
+
+  const rev=document.getElementById('reviewContainer'); rev.innerHTML='';
+  quizData.forEach((q,i)=>{
+    const ua=(userAnswers[i]||'').trim().toLowerCase().replace(/\s+/g,' ');
+    const ca=q.ans.trim().toLowerCase().replace(/\s+/g,' ');
+    const ok=ua===ca;
+    const card=document.createElement('div');
+    card.className='quiz-card rounded-2xl p-5';
+    card.style.borderColor=ok?'rgba(82,183,136,0.3)':'rgba(233,69,96,0.25)';
+    const lessonName=LESSON_NAMES[q.lesson]||'عام';
+    card.innerHTML=`<div class="flex items-start gap-3">
+      <div class="q-number" style="background:${ok?'var(--sage)':'var(--accent)'}">${i+1}</div>
+      <div class="flex-1 text-sm">
+        <div class="flex items-center gap-2 mb-2">
+          <span class="lesson-tag">درس ${q.lesson} — ${lessonName}</span>
+          <span>${ok?'✅':'❌'}</span>
+        </div>
+        <p class="font-medium mb-2 leading-relaxed" style="color:var(--cream);font-family:'Tajawal',sans-serif">${esc(q.q)}</p>
+        ${!ok?`<p class="text-xs mb-1" style="color:var(--accent)">إجابتك: <b>${esc(userAnswers[i]||'(لم تجب)')}</b></p>`:''}
+        <p class="text-xs" style="color:var(--sage)">الإجابة الصحيحة: <b>${esc(q.ans)}</b></p>
+      </div></div>`;
+    rev.appendChild(card);
+  });
+}
+
+// ══════════════════════════════════════════════════════
+//  ACTIONS
+// ══════════════════════════════════════════════════════
+function retryQuiz(){userAnswers={};hide('resultsSection');renderQuiz();window.scrollTo({top:0,behavior:'smooth'});}
+function backToSetup(){quizData=[];userAnswers={};hide('resultsSection');hide('quizSection');show('setupSection');window.scrollTo({top:0,behavior:'smooth'});}
+
+// ══════════════════════════════════════════════════════
+//  UTILS
+// ══════════════════════════════════════════════════════
+function shuffle(arr){const a=[...arr];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function esc(s){return(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function show(id){document.getElementById(id).classList.remove('hidden');}
+function hide(id){document.getElementById(id).classList.add('hidden');}
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3000);}
+</script>
+</body>
+</html>
